@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | Health Analytics Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .dashboard-header {
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    /* KPI Section */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .kpi-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #eee;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .kpi-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #0288d1;
+        margin: 10px 0;
+    }
+
+    .kpi-label {
+        color: #666;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .kpi-icon {
+        font-size: 24px;
+        color: #e1f5fe;
+        background: #0288d1;
+        padding: 10px;
+        border-radius: 50%;
+        margin-bottom: 10px;
+        display: inline-block;
+    }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 30px;
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #eee;
+    }
+
+    /* Smart Companion Section */
+    .companion-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 768px) {
+        .companion-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .companion-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f0f0;
+        height: 100%;
+    }
+
+    .insight-box {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 5px solid #0288d1;
+        position: relative;
+    }
+
+    .insight-title {
+        font-weight: 700;
+        color: #01579b;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .insight-action {
+        margin-top: 15px;
+        font-weight: 600;
+        color: #0288d1;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    /* Activity Timeline */
+    .timeline {
+        position: relative;
+        padding-left: 20px;
+        margin-top: 20px;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+        border-left: 2px solid #e0e0e0;
+        padding-left: 20px;
+    }
+
+    .timeline-item:last-child {
+        border-left: none;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -6px;
+        top: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #0288d1;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px #0288d1;
+    }
+
+    .timeline-content {
+        background: #f9f9f9;
+        padding: 10px 15px;
+        border-radius: 8px;
+    }
+
+    .timeline-date {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 4px;
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Form Styling */
+    .log-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #555;
+    }
+
+    .log-form input,
+    .log-form select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        transition: border-color 0.3s;
+        margin-bottom: 15px;
+    }
+
+    .log-form input:focus {
+        border-color: #0288d1;
+        outline: none;
+    }
+
+    .btn-log {
+        background: #0288d1;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        width: 100%;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-log:hover {
+        background: #01579b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <h1>Health Trends & Analytics</h1>
+        <p>Insights derived from over 70,000 anonymized patient records.</p>
+    </header>
+
+    {% if error %}
+    <div style="text-align: center; color: red;">
+        <h3>{{ error }}</h3>
+        <p>Please check if <code>cardio_train.csv</code> exists in the project root.</p>
+    </div>
+    {% else %}
+
+    <!-- KPI Section -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="material-icons kpi-icon">people</span>
+            <div class="kpi-value">{{ kpis.total_patients }}</div>
+            <div class="kpi-label">Total Patients</div>
+        </div>
+        <div class="kpi-card">
+            <span class="material-icons kpi-icon" style="background: #ef5350;">warning</span>
+            <div class="kpi-value" style="color: #ef5350;">{{ kpis.high_risk_pct }}%</div>
+            <div class="kpi-label">High Risk Cases</div>
+        </div>
+        <div class="kpi-card">
+            <span class="material-icons kpi-icon" style="background: #66bb6a;">calendar_today</span>
+            <div class="kpi-value" style="color: #43a047;">{{ kpis.avg_age }}</div>
+            <div class="kpi-label">Average Age (Years)</div>
+        </div>
+        <div class="kpi-card">
+            <span class="material-icons kpi-icon" style="background: #ffa726;">monitor_weight</span>
+            <div class="kpi-value" style="color: #fb8c00;">{{ kpis.avg_bmi }}</div>
+            <div class="kpi-label">Average BMI</div>
+        </div>
+    </div>
+
+    <!-- Smart Companion Section (Redesigned) -->
+    <div class="companion-grid">
+        <!-- Left: Assistant & History -->
+        <div class="companion-card">
+            <h3><span class="material-icons">psychology</span> Smart Health Companion</h3>
+
+            {% if insights %}
+            <div class="insight-box">
+                <div class="insight-title" style="display: flex; justify-content: space-between;">
+                    <span><span class="material-icons">lightbulb</span> Daily Insight</span>
+                    <button onclick="speakInsight()"
+                        style="background:none; border:none; color:#01579b; cursor:pointer;" title="Listen">
+                        <span class="material-icons" style="font-size: 20px;">volume_up</span>
+                    </button>
+                </div>
+                <p id="insight-message">{{ insights.message }}</p>
+                <div class="insight-action">
+                    <span class="material-icons" style="font-size: 18px;">arrow_forward</span>
+                    {{ insights.action }}
+                </div>
+            </div>
+            {% endif %}
+
+            <h4 style="margin-top: 30px; margin-bottom: 15px; color: #444;">Recent Activity Timeline</h4>
+
+            {% if activities %}
+            <div class="timeline">
+                {% for activity in activities|reverse %}
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">{{ activity.date }}</div>
+                        <div class="timeline-title">{{ activity.type }}</div>
+                        <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                            {{ activity.steps }} steps • {{ activity.heart_rate }} bpm
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: #999; font-style: italic; text-align: center; margin-top: 20px;">No activities logged
+                recently.</p>
+            {% endif %}
+        </div>
+
+        <!-- Right: Log Activity Form -->
+        <div class="companion-card">
+            <h3><span class="material-icons">edit_calendar</span> Log Activity</h3>
+
+            <form action="{{ url_for('log_activity') }}" method="POST" class="log-form">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required value="{{ date_today }}">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label>Steps</label>
+                        <input type="number" name="steps" placeholder="5000" required>
+                    </div>
+                    <div>
+                        <label>Activity Type</label>
+                        <select name="type" required>
+                            <option value="Walking">Walking</option>
+                            <option value="Running">Running</option>
+                            <option value="Cycling">Cycling</option>
+                            <option value="Swimming">Swimming</option>
+                            <option value="Yoga">Yoga</option>
+                            <option value="HIIT">HIIT</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label>Duration (min)</label>
+                        <input type="number" name="duration" placeholder="30" required>
+                    </div>
+                    <div>
+                        <label>Avg Heart Rate</label>
+                        <input type="number" name="heart_rate" placeholder="75" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-log">Save Activity</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <!-- Age Chart -->
+        <div class="chart-card">
+            <h3><span class="material-icons">show_chart</span> Cardiovascular Disease Cases by Age</h3>
+            <canvas id="ageChart"></canvas>
+        </div>
+
+        <!-- BP Trends Chart (New) -->
+        <div class="chart-card">
+            <h3><span class="material-icons">favorite</span> Blood Pressure Trends by Age</h3>
+            <canvas id="bpChart"></canvas>
+        </div>
+
+        <!-- BMI Chart (New) -->
+        <div class="chart-card">
+            <h3><span class="material-icons">monitor_weight</span> Disease Probability by BMI Category</h3>
+            <canvas id="bmiChart"></canvas>
+        </div>
+
+        <!-- Gender Chart (New) -->
+        <div class="chart-card">
+            <h3><span class="material-icons">wc</span> Cardio Cases Distribution</h3>
+            <canvas id="genderChart"></canvas>
+        </div>
+
+        <!-- Cholesterol Chart -->
+        <div class="chart-card">
+            <h3><span class="material-icons">pie_chart</span> Disease Probability by Cholesterol</h3>
+            <canvas id="cholChart"></canvas>
+        </div>
+
+        <!-- Smoking Chart -->
+        <div class="chart-card">
+            <h3><span class="material-icons">smoking_rooms</span> Smoking Impact on Heart Disease</h3>
+            <canvas id="smokeChart"></canvas>
+        </div>
+
+        <!-- Glucose Chart (New) -->
+        <div class="chart-card">
+            <h3><span class="material-icons">bloodtype</span> Disease Probability by Glucose</h3>
+            <canvas id="glucChart"></canvas>
+        </div>
+
+        <!-- Lifestyle Chart (New) -->
+        <div class="chart-card" style="grid-column: span 1 / -1;">
+            <h3><span class="material-icons">self_improvement</span> Lifestyle Risk Analysis</h3>
+            <canvas id="lifestyleChart"></canvas>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function speakInsight() {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById('insight-message').innerText;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Data passed from Flask
+    const ageLabels = {{ age_labels | safe }};
+    const ageData = {{ age_data | safe }};
+    const cholLabels = {{ chol_labels | safe }};
+    const cholData = {{ chol_data | safe }};
+    const smokeLabels = {{ smoke_labels | safe }};
+    const smokeData = {{ smoke_data | safe }};
+
+    const bmiLabels = {{ bmi_labels | safe }};
+    const bmiData = {{ bmi_data | safe }};
+    const genderLabels = {{ gender_labels | safe }};
+    const genderData = {{ gender_data | safe }};
+    const bpAgeLabels = {{ bp_age_labels | safe }};
+    const bpSysData = {{ bp_sys_data | safe }};
+    const bpDiaData = {{ bp_dia_data | safe }};
+
+    const glucLabels = {{ gluc_labels | safe }};
+    const glucData = {{ gluc_data | safe }};
+    const lifestyleLabels = {{ lifestyle_labels | safe }};
+    const riskBad = {{ risk_bad | safe }};
+    const riskGood = {{ risk_good | safe }};
+
+    // 1. Age Chart (Line)
+    new Chart(document.getElementById('ageChart'), {
+        type: 'line',
+        data: {
+            labels: ageLabels,
+            datasets: [{
+                label: 'Number of Cases',
+                data: ageData,
+                borderColor: '#0288d1',
+                backgroundColor: 'rgba(2, 136, 209, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // 2. BMI Chart (Bar)
+    new Chart(document.getElementById('bmiChart'), {
+        type: 'bar',
+        data: {
+            labels: bmiLabels,
+            datasets: [{
+                label: 'Disease Probability (%)',
+                data: bmiData,
+                backgroundColor: ['#90caf9', '#66bb6a', '#ffa726', '#ef5350'],
+                borderRadius: 5
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // 3. Blood Pressure Trends (Dual Line)
+    new Chart(document.getElementById('bpChart'), {
+        type: 'line',
+        data: {
+            labels: bpAgeLabels,
+            datasets: [
+                {
+                    label: 'Systolic (High)',
+                    data: bpSysData,
+                    borderColor: '#ef5350',
+                    backgroundColor: '#ef5350',
+                    tension: 0.3
+                },
+                {
+                    label: 'Diastolic (Low)',
+                    data: bpDiaData,
+                    borderColor: '#29b6f6',
+                    backgroundColor: '#29b6f6',
+                    tension: 0.3
+                }
+            ]
+        },
+        options: { responsive: true }
+    });
+
+    // 4. Gender Chart (Pie)
+    new Chart(document.getElementById('genderChart'), {
+        type: 'doughnut',
+        data: {
+            labels: genderLabels,
+            datasets: [{
+                data: genderData,
+                backgroundColor: ['#f06292', '#1976d2'],
+                hoverOffset: 4
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // 5. Cholesterol Chart (Bar)
+    new Chart(document.getElementById('cholChart'), {
+        type: 'bar',
+        data: {
+            labels: cholLabels,
+            datasets: [{
+                label: 'Disease Probability (%)',
+                data: cholData,
+                backgroundColor: ['#66bb6a', '#ffa726', '#ef5350'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+
+    // 6. Smoking Chart (Doughnut)
+    new Chart(document.getElementById('smokeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: smokeLabels,
+            datasets: [{
+                data: smokeData,
+                backgroundColor: ['#2196f3', '#607d8b'],
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // 7. Glucose Chart (Bar)
+    new Chart(document.getElementById('glucChart'), {
+        type: 'bar',
+        data: {
+            labels: glucLabels,
+            datasets: [{
+                label: 'Disease Probability (%)',
+                data: glucData,
+                backgroundColor: ['#66bb6a', '#ffa726', '#ef5350'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+
+    // 8. Lifestyle Chart (Grouped Bar)
+    new Chart(document.getElementById('lifestyleChart'), {
+        type: 'bar',
+        data: {
+            labels: lifestyleLabels,
+            datasets: [
+                {
+                    label: 'Risk with Bad Habit',
+                    data: riskBad,
+                    backgroundColor: '#ef5350'
+                },
+                {
+                    label: 'Risk without Bad Habit',
+                    data: riskGood,
+                    backgroundColor: '#66bb6a'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+</script>
+{% endblock %}

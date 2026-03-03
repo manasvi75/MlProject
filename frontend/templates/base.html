@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CardioAI{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">
+                <span class="material-icons logo-icon">favorite</span>
+                <span>CardioAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Home</a>
+                <a href="{{ url_for('predict') }}"
+                    class="{{ 'active' if request.endpoint == 'predict' else '' }}">Assessment</a>
+                <a href="{{ url_for('dashboard') }}"
+                    class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Analytics</a>
+                <a href="{{ url_for('tips') }}" class="{{ 'active' if request.endpoint == 'tips' else '' }}">Health
+                    Tips</a>
+
+            </div>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer style="background-color: #f8f9fa; border-top: 1px solid #eee; margin-top: 60px;">
+        <div style="max-width: 1000px; margin: 0 auto; padding: 40px 20px;">
+            <p style="font-size: 14px; color: #5f6368; margin-bottom: 10px;">
+                &copy; 2026 CardioAI Research. <small>AI-Powered Precision Health.</small>
+            </p>
+            <div style="margin-bottom: 20px;">
+                <a href="{{ url_for('privacy') }}"
+                    style="color: #0288d1; text-decoration: none; margin: 0 10px; font-size: 13px;">Privacy Policy</a>
+                <span style="color: #ccc;">|</span>
+                <a href="{{ url_for('terms') }}"
+                    style="color: #0288d1; text-decoration: none; margin: 0 10px; font-size: 13px;">Terms of Service</a>
+            </div>
+            <p style="font-size: 12px; color: #999; max-width: 600px; margin: 0 auto; line-height: 1.5;">
+                <strong>Disclaimer:</strong> This tool is intended for educational and informational purposes only. It
+                is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of
+                your physician regarding any medical condition.
+            </p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | Professional Heart Health Analysis{% endblock %}
+
+{% block head %}
+<style>
+    .spin {
+        animation: rotation 1s infinite linear;
+    }
+
+    @keyframes rotation {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(359deg);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="main-container" style="margin-top: 40px;">
+    <!-- Result Section (Conditionally Displayed) -->
+    {% if prediction %}
+    <div class="result-card fade-in {% if 'High' in prediction %}high-risk{% else %}low-risk{% endif %}">
+        <div class="result-icon">
+            <span class="material-icons">
+                {% if 'High' in prediction %}warning{% else %}verified{% endif %}
+            </span>
+        </div>
+        <div class="result-text">
+            <h3>Analysis Complete</h3>
+            <p>{{ prediction }}</p>
+            <div class="result-action">
+                {% if 'High' in prediction %}
+                <span class="recommendation">We recommend consulting a healthcare professional immediately.</span>
+                {% else %}
+                <span class="recommendation">Keep up the healthy lifestyle! Regular checkups are still
+                    advised.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Assessment Form -->
+    <div class="assessment-card">
+        <div class="card-header">
+            <h2>Patient Data Entry</h2>
+            <p>Please enter the patient's vitals accurately.</p>
+        </div>
+
+        <form method="POST">
+
+            <div class="section-title">Demographics</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Age <small>(Standardized to Years)</small></label>
+                    <div class="input-wrapper">
+                        <input type="number" name="age" required placeholder="e.g. 45">
+                        <span class="unit">Years</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="select-wrapper">
+                        <select name="gender" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="1">Female</option>
+                            <option value="2">Male</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Height (cm)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="height" required placeholder="170">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <div class="input-wrapper">
+                        <input type="number" step="0.1" name="weight" required placeholder="70">
+                        <span class="unit">kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Vitals & Lab Results</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Systolic BP (ap_hi)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="ap_hi" required placeholder="120">
+                        <span class="unit">mmHg</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Diastolic BP (ap_lo)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="ap_lo" required placeholder="80">
+                        <span class="unit">mmHg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cholesterol</label>
+                    <div class="select-wrapper">
+                        <select name="cholesterol" required>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Glucose</label>
+                    <div class="select-wrapper">
+                        <select name="gluc" required>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Lifestyle Habits</div>
+
+            <div class="habits-grid">
+                <label class="habit-card">
+                    <input type="checkbox" name="smoke">
+                    <div class="habit-content">
+                        <span class="material-icons">smoking_rooms</span>
+                        <span>Smoker</span>
+                    </div>
+                </label>
+
+                <label class="habit-card">
+                    <input type="checkbox" name="alco">
+                    <div class="habit-content">
+                        <span class="material-icons">local_bar</span>
+                        <span>Alcohol Intake</span>
+                    </div>
+                </label>
+
+                <label class="habit-card">
+                    <input type="checkbox" name="active" checked>
+                    <div class="habit-content">
+                        <span class="material-icons">directions_run</span>
+                        <span>Physically Active</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <span>Run Analysis</span>
+                    <span class="material-icons">arrow_forward</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<span>Processing...</span><span class="material-icons spin">autorenew</span>';
+        btn.style.opacity = '0.7';
+        btn.style.pointerEvents = 'none';
+    });
+</script>
+{% endblock %}

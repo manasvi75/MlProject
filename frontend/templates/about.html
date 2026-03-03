@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | About Us{% endblock %}
+
+{% block head %}
+<style>
+    .about-header {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(135deg, #0288d1 0%, #01579b 100%);
+        color: white;
+        margin-bottom: -40px;
+        padding-bottom: 80px;
+    }
+
+    .about-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px 60px;
+        position: relative;
+    }
+
+    .about-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 40px;
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+
+    .team-member {
+        text-align: center;
+    }
+
+    .team-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: #e1f5fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        color: #0288d1;
+        font-size: 40px;
+    }
+
+    .stat-row {
+        display: flex;
+        justify-content: space-around;
+        margin: 40px 0;
+        text-align: center;
+    }
+
+    .stat-item h3 {
+        font-size: 32px;
+        color: #0288d1;
+        margin: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="about-header">
+    <h1 style="font-size: 42px; font-weight: 800; margin-bottom: 16px;">Our Mission</h1>
+    <p style="font-size: 20px; opacity: 0.9; max-width: 700px; margin: 0 auto;">
+        To democratize access to professional-grade cardiovascular health insights using the power of Artificial
+        Intelligence.
+    </p>
+</header>
+
+<div class="about-container">
+
+    <div class="about-card">
+        <h2 style="margin-top: 0; color: #202124;">Why CardioAI?</h2>
+        <p style="color: #5f6368; line-height: 1.7; font-size: 16px;">
+            Cardiovascular diseases are the leading cause of death globally. Early detection is the key to prevention.
+            CardioAI leverages advanced Machine Learning algorithms, trained on over 70,000 patient records, to identify
+            potential risks
+            before they become critical issues.
+        </p>
+
+        <div class="stat-row">
+            <div class="stat-item">
+                <h3>70k+</h3>
+                <p>Patient Records</p>
+            </div>
+            <div class="stat-item">
+                <h3>91%</h3>
+                <p>Model Accuracy</p>
+            </div>
+            <div class="stat-item">
+                <h3>24/7</h3>
+                <p>Availability</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="about-card">
+        <h2 style="margin-top: 0; color: #202124;">The Technology</h2>
+        <p style="color: #5f6368; line-height: 1.7; font-size: 16px;">
+            Our system uses a <strong>Random Forest Ensemble</strong> model, optimized for high sensitivity.
+            Unlike simple calculators, our AI analyzes complex interactions between age, cholesterol, glucose,
+            blood pressure, and lifestyle factors to generate a personalized risk profile.
+        </p>
+    </div>
+
+    <div class="about-card">
+        <h2 style="margin-top: 0; color: #202124; text-align: center;">Meet the Team</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="team-avatar">
+                    <span class="material-icons" style="font-size: inherit;">code</span>
+                </div>
+                <h4 style="margin: 0; font-size: 18px;">Tech Lead</h4>
+                <p style="margin: 4px 0 0; color: #5f6368;">AI Architecture</p>
+            </div>
+            <div class="team-member">
+                <div class="team-avatar">
+                    <span class="material-icons" style="font-size: inherit;">medical_services</span>
+                </div>
+                <h4 style="margin: 0; font-size: 18px;">Medical Advisor</h4>
+                <p style="margin: 4px 0 0; color: #5f6368;">Cardiology Consultant</p>
+            </div>
+            <div class="team-member">
+                <div class="team-avatar">
+                    <span class="material-icons" style="font-size: inherit;">design_services</span>
+                </div>
+                <h4 style="margin: 0; font-size: 18px;">Product Design</h4>
+                <p style="margin: 4px 0 0; color: #5f6368;">UX/UI Specialist</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

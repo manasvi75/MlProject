@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | Professional Heart Health Analysis{% endblock %}
+
+{% block content %}
+<main class="main-container" style="margin-top: 40px;">
+    <!-- Result Section (Conditionally Displayed) -->
+    {% if prediction %}
+    <div class="result-card fade-in {% if 'High' in prediction %}high-risk{% else %}low-risk{% endif %}">
+        <div class="result-icon">
+            <span class="material-icons">
+                {% if 'High' in prediction %}warning{% else %}verified{% endif %}
+            </span>
+        </div>
+        <div class="result-text">
+            <h3>Analysis Complete</h3>
+            <p>{{ prediction }}</p>
+            {% if risk_score is not none %}
+            <div class="risk-score-display">
+                <span>Risk Score: <strong>{{ risk_score }}%</strong></span>
+                <div class="sc-progress-bar">
+                    <div class="sc-fill" style="width: {{ risk_score }}%;"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="result-action">
+                {% if 'High' in prediction %}
+                <span class="recommendation">We recommend consulting a healthcare professional immediately.</span>
+                {% else %}
+                <span class="recommendation">Keep up the healthy lifestyle! Regular checkups are still advised.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- Explainability Section -->
+    {% if shap_data %}
+    <div class="assessment-card fade-in" style="margin-top: 20px;">
+        <div class="card-header">
+            <h2>Why this prediction?</h2>
+            <p>Top factors contributing to this result.</p>
+        </div>
+        <div class="shap-container">
+            {% for item in shap_data %}
+            <div class="shap-item">
+                <div class="shap-info">
+                    <span class="shap-feature">{{ item.feature|capitalize }}</span>
+                    <span class="shap-val">Value: {{ item.value }}</span>
+                </div>
+                <div class="shap-bar-container">
+                    <!-- Simple visualization: width relative to impact. 
+                         Red for positive impact (increasing risk), Green for negative (decreasing risk) -->
+                    {% set bar_width = (item.impact|abs * 1000) | round | int %}
+                    <!-- Cap width at 100% for safety -->
+                    {% if bar_width > 100 %}{% set bar_width = 100 %}{% endif %}
+
+                    <div class="shap-bar {% if item.impact > 0 %}risk-increase{% else %}risk-decrease{% endif %}"
+                        style="width: {{ bar_width }}%;"></div>
+                </div>
+                <span class="shap-impact">{% if item.impact > 0 %}+Risk{% else %}-Risk{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Future Impact Simulator -->
+    <div class="assessment-card fade-in" style="margin-top: 20px;">
+        <div class="card-header">
+            <h2>Future Impact Simulation</h2>
+            <p>See how lifestyle changes could lower your risk.</p>
+        </div>
+        <div class="impact-actions">
+            <button type="button" class="btn-secondary" onclick="runSimulation()">
+                <span class="material-icons">science</span> Simulate Improvements
+            </button>
+        </div>
+        <div id="simulation-results" class="simulation-results" style="display: none; margin-top: 20px;">
+            <!-- Results injected here via JS -->
+            <div class="loading-spinner">Simulating...</div>
+        </div>
+    </div>
+
+    <!-- Hidden data for simulation -->
+    <div id="current-features" data-features='[
+            {{ request.form.get("age")|float }}, 
+            {{ request.form.get("gender") }}, 
+            {{ request.form.get("height") }}, 
+            {{ request.form.get("weight") }}, 
+            {{ request.form.get("ap_hi") }}, 
+            {{ request.form.get("ap_lo") }}, 
+            {{ request.form.get("cholesterol") }}, 
+            {{ request.form.get("gluc") }}, 
+            {{ 1 if "smoke" in request.form else 0 }}, 
+            {{ 1 if "alco" in request.form else 0 }}, 
+            {{ 1 if "active" in request.form else 0 }}
+         ]' style="display: none;"></div>
+
+    <script>
+        async function runSimulation() {
+            const resultsDiv = document.getElementById('simulation-results');
+            const featuresData = document.getElementById('current-features').getAttribute('data-features');
+
+            // Check if featuresData is valid
+            if (!featuresData || featuresData.trim() === '[]') {
+                resultsDiv.style.display = 'block';
+                resultsDiv.innerHTML = '<p>Could not load feature data for simulation.</p>';
+                return;
+            }
+
+            const features = JSON.parse(featuresData);
+
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = 'Loading scenarios...';
+
+            try {
+                const response = await fetch('/simulate_impact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ features: features }),
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultsDiv.innerHTML = '<p class="error">Simulation failed: ' + data.error + '</p>';
+                    return;
+                }
+
+                let html = '<h4>Potential Risk Reductions:</h4><div class="scenarios-grid">';
+
+                if (data.scenarios.length === 0) {
+                    html += '<p>No significant risk reductions found for standard lifestyle changes. (You might already be optimized!)</p>';
+                } else {
+                    data.scenarios.forEach(s => {
+                        html += `
+                            <div class="scenario-card">
+                                <div class="scenario-name">${s.name}</div>
+                                <div class="scenario-change">Risk Change: <span class="highlight">${s.change > 0 ? '-' : '+'}${Math.abs(s.change)}%</span></div>
+                                <div class="scenario-new">New Risk: ${s.new_risk}%</div>
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+
+                resultsDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<p>An error occurred during simulation.</p>';
+            }
+        }
+    </script>
+
+    {% endif %}
+
+    <!-- Assessment Form -->
+    <div class="assessment-card">
+        <div class="card-header">
+            <h2>Patient Data Entry</h2>
+            <p>Please enter the patient's vitals accurately.</p>
+        </div>
+
+        <form method="POST" action="/predict">
+
+            <div class="section-title">Demographics</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Age <small>(Standardized to Years)</small></label>
+                    <div class="input-wrapper">
+                        <input type="number" name="age" required placeholder="e.g. 45"
+                            value="{{ request.form.get('age', '') }}">
+                        <span class="unit">Years</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="select-wrapper">
+                        <select name="gender" required>
+                            <option value="" disabled {% if not request.form.get('gender') %}selected{% endif %}>Select
+                                Gender</option>
+                            <option value="1" {% if request.form.get('gender')=='1' %}selected{% endif %}>Female
+                            </option>
+                            <option value="2" {% if request.form.get('gender')=='2' %}selected{% endif %}>Male</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Height (cm)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="height" required placeholder="170"
+                            value="{{ request.form.get('height', '') }}">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <div class="input-wrapper">
+                        <input type="number" step="0.1" name="weight" required placeholder="70"
+                            value="{{ request.form.get('weight', '') }}">
+                        <span class="unit">kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Vitals & Lab Results</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Systolic BP (ap_hi)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="ap_hi" required placeholder="120"
+                            value="{{ request.form.get('ap_hi', '') }}">
+                        <span class="unit">mmHg</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Diastolic BP (ap_lo)</label>
+                    <div class="input-wrapper">
+                        <input type="number" name="ap_lo" required placeholder="80"
+                            value="{{ request.form.get('ap_lo', '') }}">
+                        <span class="unit">mmHg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cholesterol</label>
+                    <div class="select-wrapper">
+                        <select name="cholesterol" required>
+                            <option value="1" {% if request.form.get('cholesterol')=='1' %}selected{% endif %}>Normal
+                            </option>
+                            <option value="2" {% if request.form.get('cholesterol')=='2' %}selected{% endif %}>Above
+                                Normal</option>
+                            <option value="3" {% if request.form.get('cholesterol')=='3' %}selected{% endif %}>Well
+                                Above Normal</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Glucose</label>
+                    <div class="select-wrapper">
+                        <select name="gluc" required>
+                            <option value="1" {% if request.form.get('gluc')=='1' %}selected{% endif %}>Normal</option>
+                            <option value="2" {% if request.form.get('gluc')=='2' %}selected{% endif %}>Above Normal
+                            </option>
+                            <option value="3" {% if request.form.get('gluc')=='3' %}selected{% endif %}>Well Above
+                                Normal</option>
+                        </select>
+                        <span class="material-icons select-arrow">expand_more</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Lifestyle Habits</div>
+
+            <div class="habits-grid">
+                <label class="habit-card">
+                    <input type="checkbox" name="smoke" {% if 'smoke' in request.form %}checked{% endif %}>
+                    <div class="habit-content">
+                        <span class="material-icons">smoking_rooms</span>
+                        <span>Smoker</span>
+                    </div>
+                </label>
+
+                <label class="habit-card">
+                    <input type="checkbox" name="alco" {% if 'alco' in request.form %}checked{% endif %}>
+                    <div class="habit-content">
+                        <span class="material-icons">local_bar</span>
+                        <span>Alcohol Intake</span>
+                    </div>
+                </label>
+
+                <label class="habit-card">
+                    <input type="checkbox" name="active" {% if 'active' in request.form %}checked{% endif %}>
+                    <div class="habit-content">
+                        <span class="material-icons">directions_run</span>
+                        <span>Physically Active</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <span>Run Analysis</span>
+                    <span class="material-icons">arrow_forward</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+</main>
+{% endblock %}

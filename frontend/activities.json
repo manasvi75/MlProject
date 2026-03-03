@@ -1,0 +1,18 @@
+[
+    {
+        "date": "2020-10-10",
+        "steps": 4000,
+        "type": "Running",
+        "duration": 30,
+        "heart_rate": 75,
+        "timestamp": 1769854111.144863
+    },
+    {
+        "date": "2026-02-01",
+        "steps": 1000,
+        "type": "Walking",
+        "duration": 15,
+        "heart_rate": 75,
+        "timestamp": 1769915187.665362
+    }
+]

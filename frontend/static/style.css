@@ -1,0 +1,580 @@
+:root {
+    --primary-color: #0288d1;
+    /* Professional Medical Blue */
+    --primary-dark: #01579b;
+    --accent-color: #e1f5fe;
+    --text-dark: #202124;
+    --text-muted: #5f6368;
+    --danger-color: #d32f2f;
+    --success-color: #2e7d32;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --border-color: #dadce0;
+    --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    --shadow-md: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
+/* Navbar */
+.navbar {
+    background-color: var(--card-bg);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-content {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--primary-color);
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-left: 24px;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+    color: var(--primary-color);
+}
+
+/* Hero Section */
+.hero {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    padding: 60px 20px 100px;
+    /* Extra bottom padding for overlap */
+    text-align: center;
+    margin-bottom: -60px;
+    /* Negative margin to pull card up */
+}
+
+.hero-content {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 16px;
+}
+
+.hero p {
+    font-size: 18px;
+    opacity: 0.9;
+    font-weight: 300;
+    margin: 0;
+}
+
+/* Main Container */
+.main-container {
+    padding: 0 20px;
+    max-width: 800px;
+    margin: 0 auto 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Assessment Card */
+.assessment-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    padding: 40px;
+    position: relative;
+    /* For z-index stacking if needed */
+}
+
+.card-header {
+    text-align: center;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 24px;
+}
+
+.card-header h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: var(--text-dark);
+}
+
+.card-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Form Styling */
+.section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin: 24px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.form-group label small {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.input-wrapper,
+.select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: white;
+    transition: all 0.2s;
+    font-family: inherit;
+    appearance: none;
+    /* Rmv default styling */
+}
+
+.input-wrapper input {
+    padding-right: 40px;
+    /* Space for unit */
+}
+
+.unit {
+    position: absolute;
+    right: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.select-arrow {
+    position: absolute;
+    right: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--accent-color);
+    outline: none;
+}
+
+/* Habits Grid */
+.habits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.habit-card {
+    cursor: pointer;
+    position: relative;
+}
+
+.habit-card input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.habit-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    transition: all 0.2s;
+    color: var(--text-muted);
+}
+
+.habit-content .material-icons {
+    font-size: 24px;
+}
+
+/* Checked state for habit cards */
+.habit-card input:checked+.habit-content {
+    background-color: var(--accent-color);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Button */
+.btn-primary {
+    width: 100%;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Result Card */
+.result-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 8px;
+}
+
+.result-card.high-risk {
+    border-left: 6px solid var(--danger-color);
+}
+
+.result-card.high-risk .result-icon {
+    color: var(--danger-color);
+    background-color: #ffebee;
+}
+
+.result-card.low-risk {
+    border-left: 6px solid var(--success-color);
+}
+
+.result-card.low-risk .result-icon {
+    color: var(--success-color);
+    background-color: #e8f5e9;
+}
+
+.result-icon {
+    padding: 12px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.result-text h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.result-text p {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.recommendation {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 40px 20px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .habits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+
+    .landing-hero h1 {
+        font-size: 40px;
+    }
+
+    .features-grid {
+        flex-direction: column;
+        gap: 24px;
+    }
+}
+
+/* Landing Page Specific Styles */
+.landing-page {
+    background-color: white;
+}
+
+.landing-hero {
+    background: linear-gradient(135deg, #0288d1 0%, #01579b 100%);
+    color: white;
+    padding: 120px 20px;
+    text-align: center;
+    clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+}
+
+.landing-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.badge {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    display: inline-block;
+}
+
+.landing-hero h1 {
+    font-size: 56px;
+    font-weight: 800;
+    margin: 0 0 24px;
+    line-height: 1.1;
+}
+
+.landing-hero p {
+    font-size: 20px;
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+}
+
+.landing-actions {
+    margin-bottom: 60px;
+}
+
+.btn-large {
+    display: inline-flex;
+    /* Fix for anchor tag */
+    width: auto;
+    padding: 16px 40px;
+    font-size: 18px;
+    border-radius: 50px;
+    background-color: white;
+    color: #01579b;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-large:hover {
+    background-color: #f5f5f5;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.features-grid {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.feature-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.feature-item .material-icons {
+    font-size: 32px;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 16px;
+    border-radius: 50%;
+}
+
+.feature-item span:last-child {
+    font-weight: 500;
+    font-size: 16px;
+}
+
+/* Additional Styles for Assessment Results */
+.risk-score-display {
+    margin: 15px 0;
+    font-size: 1.1em;
+}
+
+.sc-progress-bar {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 5px;
+    width: 100%;
+}
+
+.sc-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #ff9800, #f44336);
+    transition: width 1s ease-out;
+}
+
+.shap-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.shap-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9em;
+}
+
+.shap-info {
+    width: 100px;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.shap-feature {
+    font-weight: bold;
+}
+
+.shap-val {
+    font-size: 0.8em;
+    color: #666;
+}
+
+.shap-bar-container {
+    flex-grow: 1;
+    background: #f0f0f0;
+    height: 8px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+.shap-bar {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.risk-increase {
+    background-color: #f44336;
+}
+
+.risk-decrease {
+    background-color: #4caf50;
+}
+
+.shap-impact {
+    width: 50px;
+    text-align: right;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.scenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.scenario-card {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4facfe;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.scenario-name {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.scenario-change {
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.scenario-new {
+    color: #666;
+    font-size: 0.9em;
+}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | Next-Gen Heart Health{% endblock %}
+
+{% block head %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #01579b 0%, #0288d1 100%);
+        --accent-pulse: rgba(239, 83, 80, 0.4);
+        --glass-bg: rgba(255, 255, 255, 0.9);
+        --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 50%, #f0f7ff 0%, #e1f5fe 100%);
+        overflow: hidden;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 800px;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #0d47a1;
+        margin-bottom: 20px;
+        line-height: 1.1;
+        letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #546e7a;
+        margin-bottom: 40px;
+        line-height: 1.6;
+    }
+
+    /* Pulse Animation */
+    .heart-pulse {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--accent-pulse) 0%, transparent 70%);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        animation: pulse 3s infinite;
+        opacity: 0.2;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0.2;
+        }
+
+        50% {
+            transform: translate(-50%, -50%) scale(1.1);
+            opacity: 0.1;
+        }
+
+        100% {
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0.2;
+        }
+    }
+
+    /* CTA Buttons */
+    .cta-container {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-hero {
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-primary-hero {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 10px 20px rgba(1, 87, 155, 0.3);
+    }
+
+    .btn-secondary-hero {
+        background: white;
+        color: #0288d1;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e1f5fe;
+    }
+
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Feature Cards */
+    .features-section {
+        padding: 80px 20px;
+        background: white;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .feature-card {
+        background: var(--glass-bg);
+        border: 1px solid #e3f2fd;
+        border-radius: 20px;
+        padding: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(1, 87, 155, 0.1);
+        border-color: #bbdefb;
+    }
+
+    .icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        font-size: 30px;
+        background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+        color: #0288d1;
+    }
+
+    .feature-card h3 {
+        font-size: 1.5rem;
+        color: #263238;
+        margin-bottom: 10px;
+    }
+
+    .feature-card p {
+        color: #78909c;
+        line-height: 1.6;
+    }
+
+    /* Live Stats Ticker */
+    .stats-ticker {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 60px;
+        flex-wrap: wrap;
+    }
+
+    .stat-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(2, 136, 209, 0.05);
+        padding: 8px 16px;
+        border-radius: 30px;
+        color: #0288d1;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        background-color: #4caf50;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="heart-pulse"></div>
+
+    <div class="hero-content">
+        <h1 class="hero-title">Your Heart, <br>Understood by AI.</h1>
+        <p class="hero-subtitle">
+            Experience the future of cardiovascular health. Our advanced machine learning model
+            analyzes your vitals to provide medical-grade risk assessments instantly.
+        </p>
+
+        <div class="cta-container">
+            <a href="{{ url_for('predict') }}" class="btn-hero btn-primary-hero">
+                Check Your Risk Now
+                <span class="material-icons">arrow_forward</span>
+            </a>
+
+        </div>
+
+        <div class="stats-ticker">
+            <div class="stat-pill">
+                <div class="status-dot"></div>
+                System Online
+            </div>
+            <div class="stat-pill">
+                <span class="material-icons" style="font-size: 16px;">verified</span>
+                73% Accuracy
+            </div>
+            <div class="stat-pill">
+                <span class="material-icons" style="font-size: 16px;">groups</span>
+                70k+ Patients Analyzed
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="features-section">
+    <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+            <div class="icon-wrapper">
+                <span class="material-icons">monitor_heart</span>
+            </div>
+            <h3>Instant Risk Analysis</h3>
+            <p>Get a comprehensive assessment of your cardiovascular health status in seconds using our random forest
+                algorithm.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+            <div class="icon-wrapper">
+                <span class="material-icons">insights</span>
+            </div>
+            <h3>Smart Insights</h3>
+            <p>Our intelligent system interprets your data to provide personalized, actionable advice for a healthier
+                lifestyle.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+            <div class="icon-wrapper">
+                <span class="material-icons">lock_person</span>
+            </div>
+            <h3>Privacy First</h3>
+            <p>Your health data is sensitive. We process your analysis locally ensuring zero data leakeage or unthorized
+                access.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

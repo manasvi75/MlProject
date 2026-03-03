@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+
+{% block title %}CardioAI | Health Tips{% endblock %}
+
+{% block head %}
+<style>
+    /* Hero Section */
+    .tips-hero {
+        background: linear-gradient(135deg, #0288d1 0%, #01579b 100%);
+        color: white;
+        padding: 60px 20px;
+        text-align: center;
+        border-radius: 0 0 20px 20px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tips-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==');
+        opacity: 0.3;
+    }
+
+    .tip-of-day-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+
+    .daily-tip-content {
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    .daily-tip-text {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+
+    .daily-tip-author {
+        font-size: 16px;
+        opacity: 0.9;
+        font-style: italic;
+    }
+
+    .refresh-tip {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .refresh-tip:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: white;
+    }
+
+    /* Filters */
+    .filters-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 40px;
+        padding: 0 20px;
+    }
+
+    .filter-btn {
+        background: white;
+        border: 1px solid #ddd;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #555;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+        background: #f5f5f5;
+        transform: translateY(-2px);
+    }
+
+    .filter-btn.active {
+        background: #0288d1;
+        color: white;
+        border-color: #0288d1;
+        box-shadow: 0 4px 6px rgba(2, 136, 209, 0.2);
+    }
+
+    /* Grid */
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        padding: 0 20px;
+        max-width: 1200px;
+        margin: 0 auto 60px;
+    }
+
+    .tip-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f0f0;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .tip-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .tip-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+
+    .tip-category {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .cat-nutrition {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .cat-exercise {
+        background-color: #e3f2fd;
+        color: #1565c0;
+    }
+
+    .cat-lifestyle {
+        background-color: #fff3e0;
+        color: #ef6c00;
+    }
+
+    .cat-mental {
+        background-color: #f3e5f5;
+        color: #7b1fa2;
+    }
+
+    .tip-icon {
+        color: #999;
+        font-size: 20px;
+    }
+
+    .tip-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 10px;
+        color: #202124;
+    }
+
+    .tip-text {
+        color: #5f6368;
+        line-height: 1.6;
+        font-size: 15px;
+        margin: 0;
+        flex-grow: 1;
+    }
+
+    .tip-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: #0288d1;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0;
+    }
+
+    .action-btn:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tips-hero">
+    <div class="daily-tip-content">
+        <div class="tip-of-day-badge"><span class="material-icons"
+                style="font-size: 16px; vertical-align: text-top; margin-right: 5px;">lightbulb</span> Tip of the Day
+        </div>
+        <div class="daily-tip-text" id="daily-tip-text">"Walking is man's best medicine."</div>
+        <div class="daily-tip-author" id="daily-tip-author">- Hippocrates</div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+            <button class="refresh-tip" onclick="speakTip()">
+                <span class="material-icons" style="font-size: 18px;">volume_up</span> Listen
+            </button>
+            <button class="refresh-tip" onclick="loadRandomTip()">
+                <span class="material-icons" style="font-size: 18px;">refresh</span> New Tip
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="main-container" style="max-width: 1200px; margin: 0 auto;">
+    <div class="filters-container">
+        <button class="filter-btn active" onclick="filterTips('all')">All Tips</button>
+        <button class="filter-btn" onclick="filterTips('nutrition')">Nutrition</button>
+        <button class="filter-btn" onclick="filterTips('exercise')">Exercise</button>
+        <button class="filter-btn" onclick="filterTips('lifestyle')">Lifestyle</button>
+        <button class="filter-btn" onclick="filterTips('mental')">Mental Health</button>
+    </div>
+
+    <div class="tips-grid" id="tips-grid">
+        <!-- Tips will be populated by JS for better management, but initially static for SEO/No-JS fallback -->
+
+        <!-- Nutrition -->
+        <div class="tip-card" data-category="nutrition">
+            <div class="tip-header">
+                <span class="tip-category cat-nutrition">Nutrition</span>
+                <span class="material-icons tip-icon">restaurant_menu</span>
+            </div>
+            <h3 class="tip-title">Eat More Fiber</h3>
+            <p class="tip-text">Soluble fiber found in oats, beans, and fruits can help lower blood cholesterol levels
+                directly.</p>
+        </div>
+
+        <div class="tip-card" data-category="nutrition">
+            <div class="tip-header">
+                <span class="tip-category cat-nutrition">Nutrition</span>
+                <span class="material-icons tip-icon">local_drink</span>
+            </div>
+            <h3 class="tip-title">Watch Your Salt</h3>
+            <p class="tip-text">High sodium intake increases blood pressure. Try to limit daily sodium to under 2,300 mg
+                (about 1 teaspoon of salt).</p>
+        </div>
+
+        <!-- Exercise -->
+        <div class="tip-card" data-category="exercise">
+            <div class="tip-header">
+                <span class="tip-category cat-exercise">Exercise</span>
+                <span class="material-icons tip-icon">directions_run</span>
+            </div>
+            <h3 class="tip-title">The 150-Minute Rule</h3>
+            <p class="tip-text">Aim for at least 150 minutes of moderate-intensity aerobic activity per week, like brisk
+                walking or swimming.</p>
+        </div>
+
+        <div class="tip-card" data-category="exercise">
+            <div class="tip-header">
+                <span class="tip-category cat-exercise">Exercise</span>
+                <span class="material-icons tip-icon">fitness_center</span>
+            </div>
+            <h3 class="tip-title">Strength Training</h3>
+            <p class="tip-text">Include muscle-strengthening activities at least 2 days a week to improve metabolism and
+                heart health.</p>
+        </div>
+
+        <!-- Lifestyle -->
+        <div class="tip-card" data-category="lifestyle">
+            <div class="tip-header">
+                <span class="tip-category cat-lifestyle">Lifestyle</span>
+                <span class="material-icons tip-icon">smoke_free</span>
+            </div>
+            <h3 class="tip-title">Quit Smoking</h3>
+            <p class="tip-text">Within 1 year of quitting, your risk of coronary heart disease is half that of a
+                smoker's.</p>
+        </div>
+
+        <div class="tip-card" data-category="lifestyle">
+            <div class="tip-header">
+                <span class="tip-category cat-lifestyle">Lifestyle</span>
+                <span class="material-icons tip-icon">bedtime</span>
+            </div>
+            <h3 class="tip-title">Sleep 7-9 Hours</h3>
+            <p class="tip-text">Quality sleep is essential. Poor sleep is linked to higher blood pressure and increased
+                inflammation.</p>
+        </div>
+
+        <!-- Mental Health -->
+        <div class="tip-card" data-category="mental">
+            <div class="tip-header">
+                <span class="tip-category cat-mental">Mental Health</span>
+                <span class="material-icons tip-icon">self_improvement</span>
+            </div>
+            <h3 class="tip-title">Manage Stress</h3>
+            <p class="tip-text">Chronic stress can damage arteries. Techniques like deep breathing and meditation can
+                help protect your heart.</p>
+        </div>
+
+        <div class="tip-card" data-category="mental">
+            <div class="tip-header">
+                <span class="tip-category cat-mental">Mental Health</span>
+                <span class="material-icons tip-icon">people</span>
+            </div>
+            <h3 class="tip-title">Stay Connected</h3>
+            <p class="tip-text">Social isolation is a risk factor. Maintaining strong relationships with friends and
+                family supports heart health.</p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Tip of the Day Data
+    const dailyTips = [
+        { text: "Walking is man's best medicine.", author: "Hippocrates" },
+        { text: "Let food be thy medicine and medicine be thy food.", author: "Hippocrates" },
+        { text: "To keep the body in good health is a duty... otherwise we shall not be able to keep our mind strong and clear.", author: "Buddha" },
+        { text: "Physical fitness is not only one of the most important keys to a healthy body, it is the basis of dynamic and creative intellectual activity.", author: "John F. Kennedy" },
+        { text: "The groundwork of all happiness is health.", author: "Leigh Hunt" }
+    ];
+
+    function loadRandomTip() {
+        // Stop any current speech when loading new tip
+        window.speechSynthesis.cancel();
+
+        const randomIndex = Math.floor(Math.random() * dailyTips.length);
+        const tip = dailyTips[randomIndex];
+        document.getElementById('daily-tip-text').innerText = `"${tip.text}"`;
+        document.getElementById('daily-tip-author').innerText = `- ${tip.author}`;
+    }
+
+    function speakTip() {
+        // Cancel any existing speech
+        window.speechSynthesis.cancel();
+
+        const text = document.getElementById('daily-tip-text').innerText;
+        const author = document.getElementById('daily-tip-author').innerText;
+
+        // Clean up text for speech
+        const speechText = `${text} by ${author.replace('- ', '')}`;
+
+        const utterance = new SpeechSynthesisUtterance(speechText);
+        utterance.rate = 0.9; // Slightly slower is often clearer
+        utterance.pitch = 1;
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Load voices immediately to be ready
+    window.speechSynthesis.getVoices();
+
+    function speakTip() {
+        // Cancel any existing speech
+        window.speechSynthesis.cancel();
+
+        const text = document.getElementById('daily-tip-text').innerText;
+        const author = document.getElementById('daily-tip-author').innerText;
+
+        // Clean up text for speech
+        const speechText = `${text} by ${author.replace('- ', '')}`;
+
+        const utterance = new SpeechSynthesisUtterance(speechText);
+
+        // Use a nice voice if available (optional enhancement)
+        const voices = window.speechSynthesis.getVoices();
+        // Try to find a specific English voice or just use default
+        // utterance.voice = voices.find(voice => voice.lang === 'en-US');
+
+        utterance.rate = 0.9; // Slightly slower is often clearer
+        utterance.pitch = 1;
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Load voices immediately to be ready
+    window.speechSynthesis.getVoices();
+
+    // Filter Logic
+    function filterTips(category) {
+        // Update Buttons
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Update Grid
+        const cards = document.querySelectorAll('.tip-card');
+        cards.forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+                card.style.display = 'flex';
+                // Small animation reset
+                card.style.opacity = '0';
+                setTimeout(() => card.style.opacity = '1', 50);
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Load initial random tip
+    document.addEventListener('DOMContentLoaded', loadRandomTip);
+</script>
+{% endblock %}
